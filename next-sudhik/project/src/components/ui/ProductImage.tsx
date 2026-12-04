@@ -42,8 +42,8 @@ export default function ProductImage({
       <Image
   src={src}
   alt={alt}
-  width={600}
-  height={600}
+  width={700}
+  height={700}
   className={`w-full h-auto object-contain drop-shadow-premium ${float ? 'animate-floatY' : ''}`}
   draggable={false}
   priority

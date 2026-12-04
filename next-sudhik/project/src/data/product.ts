@@ -10,7 +10,7 @@ export type GalleryImage = {
 export const galleryImages: GalleryImage[] = [
   {
     id: 'g1',
-    src: '/backgrounds/bottles.png',
+    src: '/backgrounds/product.png',
     alt: 'SHUDDHIK bottle front — temple & sacred surface cleaner',
     label: 'Front',
   },
