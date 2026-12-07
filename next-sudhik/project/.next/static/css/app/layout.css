@@ -1280,9 +1280,6 @@ video {
 .h-\[130\%\] {
   height: 130%;
 }
-.h-\[220px\] {
-  height: 220px;
-}
 .h-\[22px\] {
   height: 22px;
 }
@@ -1420,9 +1417,6 @@ video {
 }
 .w-\[1\.1rem\] {
   width: 1.1rem;
-}
-.w-\[160px\] {
-  width: 160px;
 }
 .w-\[170\%\] {
   width: 170%;
@@ -3196,9 +3190,6 @@ video {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
-.text-white\/90 {
-  color: rgb(255 255 255 / 0.9);
-}
 .underline {
   text-decoration-line: underline;
 }
@@ -3357,10 +3348,6 @@ video {
 }
 .drop-shadow-\[0_2px_6px_rgba\(0\2c 0\2c 0\2c 0\.35\)\] {
   --tw-drop-shadow: drop-shadow(0 2px 6px rgba(0,0,0,0.35));
-  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-}
-.drop-shadow-\[0_2px_8px_rgba\(0\2c 0\2c 0\2c 0\.3\)\] {
-  --tw-drop-shadow: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 .drop-shadow-\[0_2px_8px_rgba\(0\2c 0\2c 0\2c 0\.4\)\] {
@@ -4149,14 +4136,6 @@ input[type='number'] {
     margin-top: 8rem;
   }
 
-  .sm\:mt-4 {
-    margin-top: 1rem;
-  }
-
-  .sm\:mt-6 {
-    margin-top: 1.5rem;
-  }
-
   .sm\:mt-8 {
     margin-top: 2rem;
   }
@@ -4193,10 +4172,6 @@ input[type='number'] {
     height: 2.25rem;
   }
 
-  .sm\:h-\[350px\] {
-    height: 350px;
-  }
-
   .sm\:h-\[440px\] {
     height: 440px;
   }
@@ -4227,10 +4202,6 @@ input[type='number'] {
 
   .sm\:w-9 {
     width: 2.25rem;
-  }
-
-  .sm\:w-\[250px\] {
-    width: 250px;
   }
 
   .sm\:w-\[320px\] {
@@ -4527,16 +4498,8 @@ input[type='number'] {
     display: grid;
   }
 
-  .md\:h-\[420px\] {
-    height: 420px;
-  }
-
   .md\:h-\[520px\] {
     height: 520px;
-  }
-
-  .md\:w-\[300px\] {
-    width: 300px;
   }
 
   .md\:w-\[380px\] {
@@ -4579,10 +4542,6 @@ input[type='number'] {
     border-top-width: 1px;
   }
 
-  .md\:p-8 {
-    padding: 2rem;
-  }
-
   .md\:pl-0 {
     padding-left: 0px;
   }
@@ -4608,16 +4567,6 @@ input[type='number'] {
   .md\:text-6xl {
     font-size: 3.75rem;
     line-height: 1;
-  }
-
-  .md\:text-base {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
-
-  .md\:text-xl {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
   }
 
   .md\:first\:mt-0:first-child {
@@ -4686,16 +4635,8 @@ input[type='number'] {
     height: 3.5rem;
   }
 
-  .lg\:h-\[480px\] {
-    height: 480px;
-  }
-
   .lg\:h-\[580px\] {
     height: 580px;
-  }
-
-  .lg\:h-\[600px\] {
-    height: 600px;
   }
 
   .lg\:min-h-screen {
@@ -4706,16 +4647,8 @@ input[type='number'] {
     width: 3.5rem;
   }
 
-  .lg\:w-\[350px\] {
-    width: 350px;
-  }
-
   .lg\:w-\[400px\] {
     width: 400px;
-  }
-
-  .lg\:w-\[450px\] {
-    width: 450px;
   }
 
   .lg\:grid-cols-2 {
@@ -4779,10 +4712,6 @@ input[type='number'] {
     padding: 2.5rem;
   }
 
-  .lg\:p-12 {
-    padding: 3rem;
-  }
-
   .lg\:p-6 {
     padding: 1.5rem;
   }
@@ -4817,11 +4746,6 @@ input[type='number'] {
     line-height: 1;
   }
 
-  .lg\:text-7xl {
-    font-size: 4.5rem;
-    line-height: 1;
-  }
-
   .lg\:text-\[3\.25rem\] {
     font-size: 3.25rem;
   }
@@ -4836,24 +4760,12 @@ input[type='number'] {
 }
 @media (min-width: 1280px) {
 
-  .xl\:h-\[560px\] {
-    height: 560px;
-  }
-
   .xl\:h-\[680px\] {
     height: 680px;
   }
 
-  .xl\:w-\[380px\] {
-    width: 380px;
-  }
-
   .xl\:w-\[500px\] {
     width: 500px;
-  }
-
-  .xl\:p-16 {
-    padding: 4rem;
   }
 
   .xl\:pl-16 {

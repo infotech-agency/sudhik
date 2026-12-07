@@ -273,16 +273,20 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 0.15 }}
             className="mt-4 max-w-xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
           >
-            <p className="font-display text-lg font-semibold tracking-wide sm:text-xl md:text-2xl">
+            <p className="font-display  text-lg font-semibold tracking-wide sm:text-xl md:text-2xl">
               A BRAND BUILT ON SHUDDHTA
             </p>
             <p className="mt-2 text-sm leading-relaxed sm:text-base">
               An Indian brand where every product reflects purity in its ingredients,
               intention and honesty.
             </p>
-            <p lang="hi" className="mt-5 font-deva text-3xl font-bold leading-tight sm:text-4xl xl:text-5xl">
-              शुद्धता — हर सोच में, हर काम में, हर कोने में।
-            </p>
+           <p
+  lang="hi"
+  className="mt-5 font-deva text-3xl font-bold sm:text-4xl xl:text-5xl"
+  style={{ lineHeight: "1.3" }}
+>
+  शुद्धता — हर सोच में, हर काम में, हर कोने में।
+</p>
             <p lang="hi" className="mt-2 font-deva text-base leading-relaxed sm:text-lg">
               मंदिर से घर तक, पूजा से रोज़मर्रा के जीवन तक।
             </p>
