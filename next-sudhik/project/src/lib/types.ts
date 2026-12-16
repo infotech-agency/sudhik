@@ -16,13 +16,33 @@ export interface Variant {
   stock: number;
   sku?: string;
 }
+export interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  imageUrl?: string;
+  isActive?: boolean;
+  isVisible?: boolean;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
 export interface Product {
   _id: string;
   title: string;
   slug?: string;
   description: string;
   price: number;
+  discountPrice?: number;
   stock: number;
+  sku?: string | null;
   images: string[] | ProductImage[];
   benefits: string;
   ingredients: string;
@@ -31,8 +51,10 @@ export interface Product {
   shippingInfo: string;
   productInformation: string;
   faqs: Faq[];
-    variants?: Variant[]; 
-  category?: string;
+  variants?: Variant[];
+  category?: Category | string | null;
+  averageRating?: number;
+  reviewCount?: number;
   isActive?: boolean;
   createdAt?: string;
 }

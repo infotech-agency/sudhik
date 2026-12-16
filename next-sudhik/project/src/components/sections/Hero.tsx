@@ -1,370 +1,295 @@
+
+
+// "use client";
+// import { useCallback, useEffect, useState } from "react";
+// import Image from "next/image";
+// import Link from "next/link";
+
+// // Apni banner image ki asli width x height yaha daalo
+// const BANNER_W = 1920;
+// const BANNER_H = 800;
+
+// const BANNERS = [
+//   { src: "/hero-slider/1.png", alt: "Shuddhik banner 1" },
+ 
+//   { src: "/hero-slider/2.png", alt: "Shuddhik banner 2" },
+//   { src: "/hero-slider/3.png", alt: "Shuddhik banner 3" },
+//   { src: "/hero-slider/4.png", alt: "Shuddhik banner 3" },
+//   { src: "/hero-slider/5.png", alt: "Shuddhik banner 3" },
+// ];
+// const MOBILE_BANNERS = [
+//    { src: "/mobile/banner1.png", alt: "Shuddhik banner 1" },
+//    { src: "/mobile/banner2.png", alt: "Shuddhik banner 1" },
+//    { src: "/mobile/banner3.png", alt: "Shuddhik banner 1" },
+//    { src: "/mobile/banner4.png", alt: "Shuddhik banner 1" },
+// ]
+
+// const AUTO_SLIDE_MS = 2000;
+
+// export default function Hero() {
+//   const [index, setIndex] = useState(0);
+//   const [paused, setPaused] = useState(false);
+//   const total = BANNERS.length;
+
+//   const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
+//   const prev = useCallback(
+//     () => setIndex((i) => (i - 1 + total) % total),
+//     [total]
+//   );
+
+//   // Auto slide: index badalte hi timer naye sire se shuru hota hai
+//   useEffect(() => {
+//     if (paused || total < 2) return;
+//     const t = setTimeout(next, AUTO_SLIDE_MS);
+//     return () => clearTimeout(t);
+//   }, [index, paused, next, total]);
+
+//   return (
+//     <section
+//       data-header-theme="light"
+//       className="relative w-full pt-[calc(36px+4rem)] sm:pt-[calc(36px+4.5rem)] bg-white"
+//       // sirf mouse pe pause, touch pe nahi
+//       onPointerEnter={(e) => {
+//         if (e.pointerType === "mouse") setPaused(true);
+//       }}
+//       onPointerLeave={(e) => {
+//         if (e.pointerType === "mouse") setPaused(false);
+//       }}
+//     >
+//       <div className="relative w-full overflow-hidden">
+//         <Link href="/products" className="block w-full" aria-label="Shop products">
+//           <div
+//             className="flex transition-transform duration-700 ease-in-out"
+//             style={{ transform: `translateX(-${index * 100}%)` }}
+//           >
+//             {BANNERS.map((b, i) => (
+//               <div key={b.src} className="w-full shrink-0">
+//                 <Image
+//                   src={b.src}
+//                   alt={b.alt}
+//                   width={BANNER_W}
+//                   height={BANNER_H}
+//                   sizes="100vw"
+//                   priority={i === 0}
+//                   className="block w-full h-auto"
+//                 />
+//               </div>
+//             ))}
+//           </div>
+//         </Link>
+
+//         {total > 1 && (
+//           <>
+//             <button
+//               type="button"
+//               onClick={prev}
+//               aria-label="Previous banner"
+//               className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-8 w-8 sm:h-12 sm:w-12 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-sm transition"
+//             >
+//               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+//                 <path d="M15 18l-6-6 6-6" />
+//               </svg>
+//             </button>
+
+//             <button
+//               type="button"
+//               onClick={next}
+//               aria-label="Next banner"
+//               className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-8 w-8 sm:h-12 sm:w-12 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-sm transition"
+//             >
+//               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+//                 <path d="M9 18l6-6-6-6" />
+//               </svg>
+//             </button>
+
+//             <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-2">
+//               {BANNERS.map((_, i) => (
+//                 <button
+//                   key={i}
+//                   type="button"
+//                   onClick={() => setIndex(i)}
+//                   aria-label={`Go to banner ${i + 1}`}
+//                   className={`h-2 sm:h-2.5 rounded-full transition-all ${
+//                     i === index ? "w-5 sm:w-6 bg-white" : "w-2 sm:w-2.5 bg-white/60"
+//                   }`}
+//                 />
+//               ))}
+//             </div>
+//           </>
+//         )}
+//       </div>
+//     </section>
+//   );
+// }
+
 "use client";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import Button from "@/components/ui/Button";
-import ProductImage from "@/components/ui/ProductImage";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
 
-/* ------------------------------------------------------------------ */
-/* Falling petals & blossoms                                          */
-/* ------------------------------------------------------------------ */
+// Desktop banner ki asli width x height
+const BANNER_W = 1920;
+const BANNER_H = 800;
 
-type Petal = {
-  id: number;
-  kind: "petal" | "blossom";
-  color: string;
-  left: number;
-  size: number;
-  duration: number;
-  delay: number;
-  sway: number;
-  spin: number;
-  blur: number;
-  layer: "back" | "front";
-};
+// Mobile banner ki asli width x height (apni image ke hisaab se badlo)
+const MOBILE_W = 800;
+const MOBILE_H = 1000;
 
-const COLORS = [
-  "#F5A623",
-  "#FFB627",
-  "#E8618C",
-  "#F28BA8",
-  "#FF8A3D",
-  "#FFF4E0",
+const BANNERS = [
+  { src: "/hero-slider/1.png", alt: "Shuddhik banner 1" },
+  { src: "/hero-slider/2.png", alt: "Shuddhik banner 2" },
+  { src: "/hero-slider/3.png", alt: "Shuddhik banner 3" },
+  { src: "/hero-slider/4.png", alt: "Shuddhik banner 4" },
+  { src: "/hero-slider/5.png", alt: "Shuddhik banner 5" },
 ];
 
-const PETAL_COUNT = 28;
-const MOBILE_COUNT = 14;
+const MOBILE_BANNERS = [
+  { src: "/mobile/banner1.png", alt: "Shuddhik mobile banner 1" },
+  { src: "/mobile/banner2.png", alt: "Shuddhik mobile banner 2" },
+  { src: "/mobile/banner3.png", alt: "Shuddhik mobile banner 3" },
+  { src: "/mobile/banner4.png", alt: "Shuddhik mobile banner 4" },
+];
 
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const AUTO_SLIDE_MS = 2000;
+const SWIPE_THRESHOLD = 50;
 
-function makePetals(count: number): Petal[] {
-  const rnd = mulberry32(108);
-
-  const between = (min: number, max: number) =>
-    Math.round((rnd() * (max - min) + min) * 10) / 10;
-
-  return Array.from({ length: count }, (_, i) => {
-    const layer: Petal["layer"] = rnd() > 0.7 ? "front" : "back";
-    const duration =
-      layer === "front" ? between(9, 13) : between(12, 20);
-
-    return {
-      id: i,
-      kind: rnd() > 0.65 ? "blossom" : "petal",
-      color: COLORS[Math.floor(rnd() * COLORS.length)],
-      left: between(0, 100),
-      size: layer === "front" ? between(26, 40) : between(12, 26),
-      duration,
-      delay: -between(0, duration),
-      sway: between(30, 90) * (rnd() > 0.5 ? 1 : -1),
-      spin: between(180, 540) * (rnd() > 0.5 ? 1 : -1),
-      blur: layer === "front" ? 1.5 : 0,
-      layer,
-    };
-  });
-}
-
-const PETALS = makePetals(PETAL_COUNT);
-
-const PETAL_CSS = `
-@keyframes petal-fall {
-  0% {
-    transform: translate3d(0, -15vh, 0) rotate(0deg) rotateX(0deg);
-    opacity: 0;
-  }
-  8% { opacity: 1; }
-  25% {
-    transform: translate3d(var(--sway), 22vh, 0)
-      rotate(calc(var(--spin) * 0.25)) rotateX(180deg);
-  }
-  50% {
-    transform: translate3d(calc(var(--sway) * -0.6), 48vh, 0)
-      rotate(calc(var(--spin) * 0.5)) rotateX(0deg);
-  }
-  75% {
-    transform: translate3d(calc(var(--sway) * 0.4), 78vh, 0)
-      rotate(calc(var(--spin) * 0.75)) rotateX(180deg);
-  }
-  92% { opacity: 1; }
-  100% {
-    transform: translate3d(0, 110vh, 0)
-      rotate(var(--spin)) rotateX(0deg);
-    opacity: 0;
-  }
-}
-
-@keyframes petal-layer-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.petal-layer {
-  animation: petal-layer-in 0.9s ease-out both;
-}
-
-.petal {
-  animation-name: petal-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .petal-layer { display: none; }
-}
-`;
-
-function PetalShape({
-  kind,
-  color,
-}: {
-  kind: Petal["kind"];
-  color: string;
-}) {
-  if (kind === "blossom") {
-    return (
-      <svg viewBox="-30 -30 60 60" className="w-full h-full">
-        {[0, 72, 144, 216, 288].map((deg) => (
-          <ellipse
-            key={deg}
-            cx="0"
-            cy="-12"
-            rx="9"
-            ry="15"
-            fill={color}
-            opacity="0.92"
-            transform={`rotate(${deg})`}
-          />
-        ))}
-        <circle r="5" fill="#C2410C" opacity="0.85" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 40 60" className="w-full h-full">
-      <path
-        d="M20 2 C34 14 38 38 20 58 C2 38 6 14 20 2Z"
-        fill={color}
-        opacity="0.92"
-      />
-      <path
-        d="M20 8 L20 50"
-        stroke="#fff"
-        strokeOpacity="0.35"
-        strokeWidth="1.2"
-      />
-    </svg>
-  );
-}
-
-function PetalFall({ layer }: { layer: "back" | "front" }) {
-  return (
-    <div
-      aria-hidden
-      className={`petal-layer pointer-events-none absolute inset-0 overflow-hidden ${
-        layer === "front" ? "z-20" : "z-[5]"
-      }`}
-    >
-      {PETALS.filter((p) => p.layer === layer).map((p) => (
-        <div
-          key={p.id}
-          className={`petal absolute top-0 ${
-            p.id >= MOBILE_COUNT ? "hidden sm:block" : ""
-          }`}
-          style={
-            {
-              left: `${p.left}%`,
-              width: p.size,
-              height: p.kind === "blossom" ? p.size : p.size * 1.5,
-              filter: p.blur ? `blur(${p.blur}px)` : undefined,
-              animationDuration: `${p.duration}s`,
-              animationDelay: `${p.delay}s`,
-              "--sway": `${p.sway}px`,
-              "--spin": `${p.spin}deg`,
-            } as React.CSSProperties
-          }
-        >
-          <PetalShape kind={p.kind} color={p.color} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Hero                                                               */
-/* ------------------------------------------------------------------ */
-
-export default function Hero() {
-  const [productSlug, setProductSlug] = useState(
-    "shuddhik-temple-sacred-surface-cleaner"
-  );
+// Tailwind ka md breakpoint = 768px
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    api
-      .get("/api/products")
-      .then((products: any) => {
-        if (Array.isArray(products) && products.length > 0) {
-          setProductSlug(products[0].slug || products[0]._id);
-        }
-      })
-      .catch(() => {});
-  }, []);
+    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [breakpoint]);
+
+  return isMobile;
+}
+
+export default function Hero() {
+  const isMobile = useIsMobile();
+  const banners = isMobile ? MOBILE_BANNERS : BANNERS;
+  const imgW = isMobile ? MOBILE_W : BANNER_W;
+  const imgH = isMobile ? MOBILE_H : BANNER_H;
+
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const total = banners.length;
+
+  const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
+  const prev = useCallback(
+    () => setIndex((i) => (i - 1 + total) % total),
+    [total]
+  );
+
+  // Mobile/desktop switch hone par index reset
+  useEffect(() => {
+    setIndex(0);
+  }, [isMobile]);
+
+  // Auto slide: index badalte hi timer naye sire se shuru hota hai
+  useEffect(() => {
+    if (paused || total < 2) return;
+    const t = setTimeout(next, AUTO_SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [index, paused, next, total]);
+
+  // Swipe handlers (mobile)
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null) return;
+    const diff = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(diff) > SWIPE_THRESHOLD) {
+      if (diff < 0) next();
+      else prev();
+    }
+    setTouchStartX(null);
+  };
 
   return (
     <section
-      className="relative min-h-[90vh] lg:min-h-screen flex items-center overflow-hidden bg-cover bg-center bg-no-repeat pt-16 sm:pt-20"
-      style={{
-        backgroundImage: "url('/backgrounds/bannersoft.webp')",
+      data-header-theme="light"
+      className="relative w-full pt-[calc(36px+4rem)] sm:pt-[calc(36px+4.5rem)] bg-white"
+      // sirf mouse pe pause, touch pe nahi
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setPaused(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setPaused(false);
       }}
     >
-      <style dangerouslySetInnerHTML={{ __html: PETAL_CSS }} />
-
-      <PetalFall layer="back" />
-
-      {/* Main Hero Grid */}
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1fr_1fr] w-full min-h-full lg:min-h-screen items-center">
-
-        {/* LEFT CONTENT */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 flex flex-col justify-center p-6 sm:p-8 lg:pl-12 lg:pr-4 xl:pl-16 xl:pr-6"
-        >
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="font-deva text-lg sm:text-xl md:text-2xl text-white mb-2 sm:mb-3 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+      <div
+        className="relative w-full overflow-hidden"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <Link href="/products" className="block w-full" aria-label="Shop products">
+          <div
+            className="flex transition-transform duration-700 ease-in-out"
+            style={{ transform: `translateX(-${index * 100}%)` }}
           >
-            श्रद्धा से सफाई
-          </motion.p>
+            {banners.map((b, i) => (
+              <div key={b.src} className="w-full shrink-0">
+                <Image
+                  src={b.src}
+                  alt={b.alt}
+                  width={imgW}
+                  height={imgH}
+                  sizes="100vw"
+                  priority={i === 0}
+                  className="block w-full h-auto"
+                />
+              </div>
+            ))}
+          </div>
+        </Link>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 1,
-              delay: 0.15,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-[5.5rem] leading-[1.05] sm:leading-[0.95] text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.35)]"
-          >
-            SHUDDHIK
-            <sup className="font-royal text-base sm:text-lg md:text-2xl align-super text-gold-400">
-              ™
-            </sup>
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="mt-4 max-w-xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
-          >
-            <p className="font-display  text-lg font-semibold tracking-wide sm:text-xl md:text-2xl">
-              A BRAND BUILT ON SHUDDHTA
-            </p>
-            <p className="mt-2 text-sm leading-relaxed sm:text-base">
-              An Indian brand where every product reflects purity in its ingredients,
-              intention and honesty.
-            </p>
-           <p
-  lang="hi"
-  className="mt-5 font-deva text-3xl font-bold sm:text-4xl xl:text-5xl"
-  style={{ lineHeight: "1.3" }}
->
-  शुद्धता — हर सोच में, हर काम में, हर कोने में।
-</p>
-            <p lang="hi" className="mt-2 font-deva text-base leading-relaxed sm:text-lg">
-              मंदिर से घर तक, पूजा से रोज़मर्रा के जीवन तक।
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mt-6 sm:mt-9"
-          >
-            <Link
-              // href={`/products/${productSlug}`}
-              href={`/products`}
-              className="w-full sm:w-auto"
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous banner"
+              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-8 w-8 sm:h-12 sm:w-12 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-sm transition"
             >
-              <Button size="sm" className="lg:hidden w-full sm:w-auto">
-                Buy Now
-              </Button>
-              <Button
-                size="lg"
-                variant="primary"
-                className="hidden lg:inline-flex w-full sm:w-auto"
-              >
-                Buy Now
-              </Button>
-            </Link>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
 
-            {/* <Link href="/products" className="w-full sm:w-auto">
-              <Button size="sm" className="lg:hidden w-full sm:w-auto">
-                All Products
-              </Button>
-              <Button
-                size="lg"
-                variant="primary"
-                className="hidden lg:inline-flex w-full sm:w-auto"
-              >
-                All Products
-              </Button>
-            </Link> */}
-          </motion.div>
-        </motion.div>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next banner"
+              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-8 w-8 sm:h-12 sm:w-12 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-sm transition"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
 
-        {/* RIGHT PRODUCT IMAGE */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="relative flex items-center justify-center min-w-0 p-2 sm:p-6 lg:pl-0 lg:pr-8 xl:pr-12"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 30 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{
-              duration: 1.2,
-              delay: 0.2,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="relative w-[220px] xs:w-[260px] sm:w-[320px] md:w-[380px] lg:w-[400px] xl:w-[500px] max-w-full"
-          >
-            {/* Golden Halo */}
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170%] h-[130%] rounded-full pointer-events-none"
-              style={{
-                background:
-                  "radial-gradient(closest-side, rgba(255,196,87,0.55), rgba(255,160,60,0.18) 60%, transparent 100%)",
-              }}
-            />
-
-            <ProductImage
-              className="relative w-full h-[300px] xs:h-[360px] sm:h-[440px] md:h-[520px] lg:h-[580px] xl:h-[680px]"
-            />
-          </motion.div>
-        </motion.div>
+            <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-2">
+              {banners.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`Go to banner ${i + 1}`}
+                  className={`h-2 sm:h-2.5 rounded-full transition-all ${
+                    i === index ? "w-5 sm:w-6 bg-white" : "w-2 sm:w-2.5 bg-white/60"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
-
-      <PetalFall layer="front" />
     </section>
   );
 }

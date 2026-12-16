@@ -1,181 +1,244 @@
-
 // 'use client';
 
-// import { useEffect, useState, useRef } from 'react';
+// import { Suspense, useEffect, useRef, useState } from 'react';
 // import { motion, AnimatePresence } from 'framer-motion';
-// import { usePathname, useRouter } from 'next/navigation';
+// import { usePathname, useSearchParams } from 'next/navigation';
 // import Link from 'next/link';
-// import { Menu, X, User as UserIcon, ShoppingBag } from 'lucide-react';
+// import { Menu, X, User as UserIcon, ShoppingBag, ChevronRight } from 'lucide-react';
 // import Image from 'next/image';
 // import { useAuth } from '@/lib/auth-context';
 // import { useCart } from '@/lib/cart-context';
+// import { fetchCategories } from '@/lib/catalog';
+// import type { Category } from '@/lib/types';
 
-// type NavLink = { label: string; href: string; section?: string };
+// type NavLink = { label: string; hi: string; href: string; section?: string };
+// type HeaderUser = { name?: string } | null | undefined;
 
-// export default function Header() {
-//   const [scrolled, setScrolled] = useState(false);
-//   const [mobileOpen, setMobileOpen] = useState(false);
-//   const [isOnDark, setIsOnDark] = useState(false);
-//   const pathname = usePathname();
-//   const router = useRouter();
-//   const { user } = useAuth();
-//   const { itemCount } = useCart();
-//   const headerHeightRef = useRef(80);
+// const STORY_LINKS: NavLink[] = [
+//   { label: 'Philosophy', hi: 'दर्शन', href: '/', section: 'philosophy' },
+//   { label: 'Sacred Uses', hi: 'पवित्र उपयोग', href: '/', section: 'uses' },
+//   { label: 'Blog', hi: 'ब्लॉग', href: '/blog' },
+// ];
 
-//   const navLinks: NavLink[] = [
-//     { label: 'The Product', href: '/products/shuddhik-temple-sacred-surface-cleaner' },
-//     { label: 'Philosophy', href: '/', section: 'philosophy' },
-//     { label: 'Sacred Uses', href: '/', section: 'uses' },
-//     { label: 'Blog', href: '/blog' },
-//     { label: 'Product Information', href: '/product', section: 'reviews' },
-//   ];
+// const HEADER_HEIGHT = 76;
 
-//   const leftLinks = navLinks.slice(0, Math.ceil(navLinks.length / 2));
-//   const rightLinks = navLinks.slice(Math.ceil(navLinks.length / 2));
+// const hrefFor = (l: NavLink) => (l.section ? `${l.href}#${l.section}` : l.href);
 
-//   useEffect(() => {
-//     const onScroll = () => setScrolled(window.scrollY > 40);
-//     onScroll();
-//     window.addEventListener('scroll', onScroll, { passive: true });
-//     return () => window.removeEventListener('scroll', onScroll);
-//   }, []);
-
-//   // Detect which section is currently sitting under the header and read its
-//   // data-header-theme attribute ("dark" | "light"). Default is "light" (black text).
-//   useEffect(() => {
-//     const sections = Array.from(
-//       document.querySelectorAll<HTMLElement>('[data-header-theme]')
-//     );
-//     if (sections.length === 0) {
-//       setIsOnDark(false);
-//       return;
-//     }
-
-//     const checkTheme = () => {
-//       const probeY = headerHeightRef.current / 2; // point just under the header
-//       let current: HTMLElement | null = null;
-//       for (const el of sections) {
-//         const rect = el.getBoundingClientRect();
-//         if (rect.top <= probeY && rect.bottom > probeY) {
-//           current = el;
-//           break;
-//         }
-//       }
-//       setIsOnDark(current?.dataset.headerTheme === 'dark');
-//     };
-
-//     checkTheme();
-//     window.addEventListener('scroll', checkTheme, { passive: true });
-//     window.addEventListener('resize', checkTheme);
-//     return () => {
-//       window.removeEventListener('scroll', checkTheme);
-//       window.removeEventListener('resize', checkTheme);
-//     };
-//   }, [pathname]);
-
-//   // Light (white) text only when header is transparent (not scrolled) AND over a dark section.
-//   const isLight = isOnDark && !scrolled;
-
-//   const goSection = (link: NavLink) => {
-//     setMobileOpen(false);
-//     if (link.section) {
-//       if (pathname !== link.href) {
-//         router.push(link.href);
-//         setTimeout(() => {
-//           document.getElementById(link.section!)?.scrollIntoView({ behavior: 'smooth' });
-//         }, 400);
-//       } else {
-//         document.getElementById(link.section)?.scrollIntoView({ behavior: 'smooth' });
-//       }
-//     } else {
-//       router.push(link.href);
-//     }
-//   };
-
-//   const NavButton = ({ l }: { l: NavLink }) => (
-//     <button
-//       onClick={() => goSection(l)}
-//       className={`relative font-sans text-md font-medium transition-colors duration-300 group whitespace-nowrap ${
-//         isLight ? 'text-white hover:text-saffron-300' : 'text-black hover:text-saffron-500'
-//       }`}
+// function ProfileIcon({ user, onClick }: { user: HeaderUser; onClick: () => void }) {
+//   const initial = user?.name?.charAt(0)?.toUpperCase();
+//   return (
+//     <Link
+//       href="/profile"
+//       aria-label="My profile"
+//       onClick={onClick}
+//       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 font-display text-sm text-ivory shadow-gold transition-all hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 focus-visible:ring-offset-2"
 //     >
-//       {l.label}
-//       <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gold-line group-hover:w-full transition-all duration-500" />
-//     </button>
+//       {initial || <UserIcon size={16} />}
+//     </Link>
 //   );
+// }
 
-//   const ProfileIcon = ({ size = 20 }: { size?: number }) => {
-//     const initial = user?.name?.charAt(0)?.toUpperCase();
-//     return (
-//       <Link
-//         href="/profile"
-//         aria-label="My Profile"
-//         onClick={() => setMobileOpen(false)}
-//         className="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 text-ivory font-display text-sm shadow-gold hover:shadow-glow transition-all shrink-0"
-//       >
-//         {initial || <UserIcon size={size - 4} />}
-//       </Link>
-//     );
-//   };
-
-//   const CartIcon = () => (
+// function CartIcon({ count, light, onClick }: { count: number; light: boolean; onClick: () => void }) {
+//   return (
 //     <Link
 //       href="/cart"
-//       aria-label={`Cart, ${itemCount} items`}
-//       onClick={() => setMobileOpen(false)}
-//       className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-//         isLight ? 'text-white hover:text-saffron-300' : 'text-ink hover:text-saffron-500'
+//       aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
+//       onClick={onClick}
+//       className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
+//         light
+//           ? 'border-white/40 text-white hover:bg-white/10'
+//           : 'border-ink/15 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
 //       }`}
 //     >
-//       <ShoppingBag size={20} />
-//       {itemCount > 0 && (
-//         <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-saffron-500 px-1 font-sans text-[10px] font-medium text-ivory">
-//           {itemCount}
-//         </span>
+//       <ShoppingBag size={17} />
+//       {count > 0 && (
+//         <motion.span
+//           key={count}
+//           initial={{ scale: 1.5 }}
+//           animate={{ scale: 1 }}
+//           transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+//           className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-saffron-500 px-1 font-sans text-[10px] font-semibold text-ivory"
+//         >
+//           {count > 9 ? '9+' : count}
+//         </motion.span>
 //       )}
 //     </Link>
 //   );
+// }
+
+// function Logo({ scrolled, onClick }: { scrolled: boolean; onClick: () => void }) {
+//   return (
+//     <Link href="/" aria-label="Shuddhik home" onClick={onClick} className="flex items-center justify-center shrink-0">
+//       <Image
+//         src="/assets/logo.png"
+//         width={56}
+//         height={56}
+//         alt="Shuddhik"
+//         priority
+//         className={`object-contain transition-all duration-300 ${
+//           scrolled ? 'h-9 w-9' : 'h-10 w-10 lg:h-11 lg:w-11'
+//         }`}
+//       />
+//     </Link>
+//   );
+// }
+
+// function HeaderInner() {
+//   const [scrolled, setScrolled] = useState(false);
+//   const [mobileOpen, setMobileOpen] = useState(false);
+//   const [isOnDark, setIsOnDark] = useState(false);
+//   const [categories, setCategories] = useState<Category[]>([]);
+//   const pathname = usePathname() ?? '/';
+//   const searchParams = useSearchParams();
+//   const activeCategoryParam = searchParams?.get('category')?.toLowerCase() ?? '';
+//   const { user } = useAuth();
+//   const { itemCount } = useCart();
+//   const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+//   useEffect(() => {
+//     let active = true;
+//     fetchCategories()
+//       .then((cats) => {
+//         if (active) setCategories(cats);
+//       })
+//       .catch(() => {});
+//     return () => {
+//       active = false;
+//     };
+//   }, []);
+
+//   useEffect(() => {
+//     let ticking = false;
+//     const update = () => {
+//       ticking = false;
+//       setScrolled(window.scrollY > 40);
+//       const probeY = HEADER_HEIGHT / 2;
+//       const sections = document.querySelectorAll<HTMLElement>('[data-header-theme]');
+//       let dark = false;
+//       for (let i = 0; i < sections.length; i++) {
+//         const rect = sections[i].getBoundingClientRect();
+//         if (rect.top <= probeY && rect.bottom > probeY) {
+//           dark = sections[i].dataset.headerTheme === 'dark';
+//           break;
+//         }
+//       }
+//       setIsOnDark(dark);
+//     };
+//     const onScroll = () => {
+//       if (!ticking) {
+//         ticking = true;
+//         requestAnimationFrame(update);
+//       }
+//     };
+//     update();
+//     window.addEventListener('scroll', onScroll, { passive: true });
+//     window.addEventListener('resize', onScroll);
+//     return () => {
+//       window.removeEventListener('scroll', onScroll);
+//       window.removeEventListener('resize', onScroll);
+//     };
+//   }, [pathname]);
+
+//   useEffect(() => {
+//     setMobileOpen(false);
+//   }, [pathname, activeCategoryParam]);
+
+//   useEffect(() => {
+//     if (!mobileOpen) return;
+//     const prevOverflow = document.body.style.overflow;
+//     document.body.style.overflow = 'hidden';
+//     closeBtnRef.current?.focus();
+//     const onKey = (e: KeyboardEvent) => {
+//       if (e.key === 'Escape') setMobileOpen(false);
+//     };
+//     window.addEventListener('keydown', onKey);
+//     return () => {
+//       document.body.style.overflow = prevOverflow;
+//       window.removeEventListener('keydown', onKey);
+//     };
+//   }, [mobileOpen]);
+
+//   const isLight = isOnDark && !scrolled;
+//   const closeMobile = () => setMobileOpen(false);
+//   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+//   const handleNavigate = (e: React.MouseEvent, link: NavLink) => {
+//     setMobileOpen(false);
+//     if (link.section && pathname === link.href) {
+//       e.preventDefault();
+//       document.getElementById(link.section)?.scrollIntoView({ behavior: 'smooth' });
+//       window.history.replaceState(null, '', `#${link.section}`);
+//     }
+//   };
+
+//   const navTextClass = (active: boolean) =>
+//     `whitespace-nowrap font-sans text-sm font-medium transition-colors duration-200 ${
+//       active
+//         ? isLight
+//           ? 'text-saffron-300'
+//           : 'text-saffron-600'
+//         : isLight
+//           ? 'text-white/95 hover:text-saffron-300'
+//           : 'text-ink/85 hover:text-saffron-600'
+//     }`;
+
+//   const isShopActive = pathname === '/products' && !activeCategoryParam;
 
 //   return (
 //     <>
-//       <motion.header
-//         initial={{ y: -80, opacity: 0 }}
-//         animate={{ y: 0, opacity: 1 }}
-//         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-//         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-//           scrolled
-//             ? 'bg-ivory/85 backdrop-blur-xl border-b border-gold-400/20 py-3'
-//             : 'bg-transparent py-5'
+//       <header
+//         className={`fixed inset-x-0 top-0 z-50 px-3 transition-all duration-300 sm:px-6 ${
+//           scrolled ? 'pt-2.5' : 'pt-2'
 //         }`}
 //       >
-//         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-//           {/* Mobile / tablet layout: logo left, profile + cart + menu button right */}
-//           <div className="flex lg:hidden items-center justify-between">
-//             <Link href="/" className="flex items-center gap-2.5 group" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-//               <span className="flex flex-col leading-none">
-//                 <Image src="/assets/logo.png" height={50} width={50} alt="logo" />
-//               </span>
-//             </Link>
-//             <div className="flex items-center gap-3">
+//         <div
+//           className={`mx-auto border transition-all duration-300 ease-out ${
+//             scrolled
+//               ? 'max-w-6xl rounded-full border-gold-400/30 bg-ivory/90 px-4 py-1.5 shadow-[0_10px_35px_-12px_rgba(120,60,10,0.25)] backdrop-blur-xl sm:px-6'
+//               : 'max-w-7xl rounded-full border-transparent bg-transparent px-3 py-2 sm:px-6'
+//           }`}
+//         >
+//           {/* Mobile / tablet compact bar */}
+//           <div className="flex items-center justify-between gap-2 lg:hidden">
+//             <Logo scrolled={scrolled} onClick={scrollTop} />
+
+//             <div className="flex items-center gap-2">
+//               <Link
+//                 href="/products"
+//                 className={`rounded-full border px-3 py-1.5 font-sans text-xs font-semibold transition-colors ${
+//                   isLight
+//                     ? 'border-white/35 bg-white/10 text-white hover:bg-white/20'
+//                     : 'border-saffron-500/30 bg-saffron-50 text-saffron-600 hover:bg-saffron-100'
+//                 }`}
+//               >
+//                 Shop
+//               </Link>
+
 //               {user ? (
-//                 <ProfileIcon />
+//                 <ProfileIcon user={user} onClick={closeMobile} />
 //               ) : (
 //                 <Link
 //                   href="/auth/login"
 //                   aria-label="Login"
-//                   className={`flex items-center justify-center w-9 h-9 rounded-full transition-all shrink-0 ${
-//                     isLight ? 'bg-white/10 text-white hover:text-saffron-300' : 'bg-gold-400/10 text-ink hover:text-saffron-500'
+//                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+//                     isLight
+//                       ? 'border-white/40 text-white hover:bg-white/10'
+//                       : 'border-ink/15 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
 //                   }`}
 //                 >
-//                   <UserIcon size={18} />
+//                   <UserIcon size={16} />
 //                 </Link>
 //               )}
-//               <CartIcon />
+
+//               <CartIcon count={itemCount} light={isLight} onClick={closeMobile} />
+
 //               <button
+//                 type="button"
 //                 onClick={() => setMobileOpen(true)}
 //                 aria-label="Open menu"
-//                 className={`p-2.5 rounded-full transition-colors ${
-//                   isLight ? 'hover:bg-white/10 text-white' : 'hover:bg-gold-400/10 text-ink'
+//                 aria-expanded={mobileOpen}
+//                 className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+//                   isLight ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-gold-400/15'
 //                 }`}
 //               >
 //                 <Menu size={20} />
@@ -183,45 +246,68 @@
 //             </div>
 //           </div>
 
-//           {/* Desktop layout: nav left, logo centered, nav + profile + cart right */}
-//           <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center gap-6">
-//             <nav className="flex items-center gap-9 justify-start">
-//               {leftLinks.map((l) => (
-//                 <NavButton key={l.label} l={l} />
-//               ))}
+//           {/* Desktop compact storefront bar */}
+//           <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-4 lg:grid">
+//             {/* Left: Shop + Categories */}
+//             <nav aria-label="Shop categories" className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+//               <Link href="/products" className={navTextClass(isShopActive)}>
+//                 Shop
+//               </Link>
+//               {categories.slice(0, 4).map((cat) => {
+//                 const catActive =
+//                   pathname === '/products' &&
+//                   (activeCategoryParam === cat.slug.toLowerCase() ||
+//                     activeCategoryParam === cat._id.toLowerCase());
+//                 return (
+//                   <Link
+//                     key={cat._id}
+//                     href={`/products?category=${encodeURIComponent(cat.slug)}`}
+//                     className={navTextClass(catActive)}
+//                   >
+//                     {cat.name}
+//                   </Link>
+//                 );
+//               })}
 //             </nav>
 
-//             <Link href="/" className="flex items-center justify-center group" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-//               <Image src="/assets/logo.png" height={50} width={50} alt="logo" />
-//             </Link>
+//             {/* Center: Logo */}
+//             <Logo scrolled={scrolled} onClick={scrollTop} />
 
-//             <div className="flex items-center justify-end gap-9">
-//               <nav className="flex items-center gap-9">
-//                 {rightLinks.map((l) => (
-//                   <NavButton key={l.label} l={l} />
-//                 ))}
+//             {/* Right: Story/Blog + Account + Cart */}
+//             <div className="flex items-center justify-end gap-5">
+//               <nav aria-label="Secondary" className="flex items-center gap-5">
+//                 <Link
+//                   href="/blog"
+//                   className={navTextClass(pathname.startsWith('/blog'))}
+//                 >
+//                   Blog
+//                 </Link>
 //               </nav>
-//               <div className="flex items-center gap-4">
+
+//               <div className="flex items-center gap-2.5">
 //                 {user ? (
-//                   <ProfileIcon />
+//                   <ProfileIcon user={user} onClick={closeMobile} />
 //                 ) : (
 //                   <Link
 //                     href="/auth/login"
-//                     className={`flex items-center gap-1.5 font-sans text-sm font-medium transition-colors duration-300 ${
-//                       isLight ? 'text-white hover:text-saffron-300' : 'text-black hover:text-saffron-500'
+//                     className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium transition-colors duration-200 ${
+//                       isLight
+//                         ? 'border-white/40 text-white hover:bg-white/10'
+//                         : 'border-ink/15 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
 //                     }`}
 //                   >
-//                     <UserIcon size={18} />
+//                     <UserIcon size={14} />
 //                     <span>Login</span>
 //                   </Link>
 //                 )}
-//                 <CartIcon />
+//                 <CartIcon count={itemCount} light={isLight} onClick={closeMobile} />
 //               </div>
 //             </div>
 //           </div>
 //         </div>
-//       </motion.header>
+//       </header>
 
+//       {/* Mobile drawer */}
 //       <AnimatePresence>
 //         {mobileOpen && (
 //           <>
@@ -229,67 +315,112 @@
 //               initial={{ opacity: 0 }}
 //               animate={{ opacity: 1 }}
 //               exit={{ opacity: 0 }}
-//               onClick={() => setMobileOpen(false)}
+//               onClick={closeMobile}
 //               className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm lg:hidden"
 //             />
 //             <motion.aside
+//               role="dialog"
+//               aria-modal="true"
+//               aria-label="Menu"
 //               initial={{ x: '100%' }}
 //               animate={{ x: 0 }}
 //               exit={{ x: '100%' }}
-//               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-//               className="fixed right-0 top-0 bottom-0 z-50 w-[80%] max-w-sm bg-ivory shadow-premium lg:hidden flex flex-col"
+//               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+//               className="fixed bottom-0 right-0 top-0 z-50 flex w-[86%] max-w-sm flex-col overflow-hidden bg-ivory shadow-premium lg:hidden"
 //             >
-//               <div className="flex items-center justify-between p-6 border-b border-gold-400/20">
-//                 <span className="font-royal tracking-royal-sm text-ink font-bold">SHUDDHIK™</span>
-//                 <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="p-2 rounded-full hover:bg-gold-400/10">
+//               <div className="flex items-center justify-between border-b border-gold-400/20 p-5">
+//                 <div className="flex items-center gap-3">
+//                   <Image src="/assets/logo.png" width={36} height={36} alt="" className="h-9 w-9 object-contain" />
+//                   <span className="font-royal font-bold tracking-royal-sm text-ink">SHUDDHIK™</span>
+//                 </div>
+//                 <button
+//                   ref={closeBtnRef}
+//                   type="button"
+//                   onClick={closeMobile}
+//                   aria-label="Close menu"
+//                   className="rounded-full p-2 hover:bg-gold-400/10"
+//                 >
 //                   <X size={20} className="text-ink" />
 //                 </button>
 //               </div>
 
-//               {user ? (
-//                 <Link
-//                   href="/profile"
-//                   onClick={() => setMobileOpen(false)}
-//                   className="flex items-center gap-3 mx-6 mt-6 p-3 rounded-xl bg-gold-50 border border-gold-400/20 hover:bg-gold-100/60 transition-colors"
-//                 >
-//                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 text-ivory font-display text-sm flex items-center justify-center shrink-0">
-//                     {user.name?.charAt(0)?.toUpperCase() || <UserIcon size={16} />}
-//                   </div>
-//                   <div className="min-w-0">
-//                     <p className="font-serif text-sm text-ink truncate">{user.name}</p>
-//                     <p className="font-sans text-xs text-ink/45">View Profile</p>
-//                   </div>
-//                 </Link>
-//               ) : (
-//                 <div className="mx-6 mt-6">
+//               <div className="flex-1 overflow-y-auto px-5 py-5">
+//                 {user ? (
+//                   <Link
+//                     href="/profile"
+//                     onClick={closeMobile}
+//                     className="mb-5 flex items-center gap-3 rounded-2xl border border-gold-400/20 bg-gold-50 p-3"
+//                   >
+//                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 font-display text-sm text-ivory">
+//                       {user.name?.charAt(0)?.toUpperCase() || <UserIcon size={16} />}
+//                     </div>
+//                     <div className="min-w-0">
+//                       <p className="truncate font-serif text-sm text-ink">{user.name}</p>
+//                       <p className="font-sans text-xs text-ink/50">View profile</p>
+//                     </div>
+//                   </Link>
+//                 ) : (
 //                   <Link
 //                     href="/auth/login"
-//                     onClick={() => setMobileOpen(false)}
-//                     className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-saffron-500 text-saffron-600 hover:bg-saffron-50 transition-colors font-sans text-sm font-medium"
+//                     onClick={closeMobile}
+//                     className="mb-5 flex w-full items-center justify-center gap-2 rounded-full border border-saffron-500 py-2.5 font-sans text-sm font-medium text-saffron-600"
 //                   >
 //                     <UserIcon size={16} />
-//                     <span>Login / Sign Up</span>
+//                     <span>Login / Sign up</span>
 //                   </Link>
-//                 </div>
-//               )}
+//                 )}
 
-//               <nav className="flex flex-col p-6 gap-1">
-//                 {navLinks.map((l, i) => (
-//                   <motion.button
-//                     key={l.label}
-//                     onClick={() => goSection(l)}
-//                     initial={{ opacity: 0, x: 20 }}
-//                     animate={{ opacity: 1, x: 0 }}
-//                     transition={{ delay: 0.1 + i * 0.07 }}
-//                     className="text-left py-3.5 font-serif text-xl text-ink/80 hover:text-saffron-500 border-b border-gold-400/10 transition-colors"
+//                 <p className="font-royal text-[10px] tracking-royal uppercase text-saffron-600">
+//                   Shop
+//                 </p>
+//                 <nav aria-label="Mobile Shop" className="mt-2 flex flex-col divide-y divide-gold-400/15">
+//                   <Link
+//                     href="/products"
+//                     onClick={closeMobile}
+//                     className="flex items-center justify-between py-3.5 font-display text-lg text-ink hover:text-saffron-600"
 //                   >
-//                     {l.label}
-//                   </motion.button>
-//                 ))}
-//               </nav>
-//               <div className="mt-auto p-6 border-t border-gold-400/20">
-//                 <p className="font-deva text-2xl text-saffron-500/70">ॐ शान्तिः</p>
-//                 <p className="font-serif text-sm text-ink/50 mt-1">May your space remain pure.</p>
+//                     <span>All Products</span>
+//                     <ChevronRight size={16} className="text-ink/40" />
+//                   </Link>
+//                   {categories.map((cat) => (
+//                     <Link
+//                       key={cat._id}
+//                       href={`/products?category=${encodeURIComponent(cat.slug)}`}
+//                       onClick={closeMobile}
+//                       className="flex items-center justify-between py-3.5 font-display text-lg text-ink hover:text-saffron-600"
+//                     >
+//                       <span>{cat.name}</span>
+//                       <ChevronRight size={16} className="text-ink/40" />
+//                     </Link>
+//                   ))}
+//                 </nav>
+
+//                 <p className="mt-6 font-royal text-[10px] tracking-royal uppercase text-saffron-600">
+//                   Explore
+//                 </p>
+//                 <nav aria-label="Mobile Explore" className="mt-2 flex flex-col divide-y divide-gold-400/15">
+//                   {STORY_LINKS.map((l) => (
+//                     <Link
+//                       key={l.label}
+//                       href={hrefFor(l)}
+//                       onClick={(e) => handleNavigate(e, l)}
+//                       className="flex items-baseline justify-between py-3.5 font-serif text-xl text-ink/85 hover:text-saffron-600"
+//                     >
+//                       <span>{l.label}</span>
+//                       <span className="font-deva text-xs text-saffron-600/60">{l.hi}</span>
+//                     </Link>
+//                   ))}
+//                 </nav>
+//               </div>
+
+//               <div className="border-t border-gold-400/20 p-5">
+//                 <Link
+//                   href="/products"
+//                   onClick={closeMobile}
+//                   className="flex w-full items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 py-3 font-sans text-sm font-semibold text-ivory shadow-gold"
+//                 >
+//                   Shop Now
+//                 </Link>
 //               </div>
 //             </motion.aside>
 //           </>
@@ -299,80 +430,62 @@
 //   );
 // }
 
+// export default function Header() {
+//   return (
+//     <Suspense fallback={null}>
+//       <HeaderInner />
+//     </Suspense>
+//   );
+// }
+
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, X, User as UserIcon, ShoppingBag } from 'lucide-react';
+import {
+  Menu,
+  X,
+  User as UserIcon,
+  ShoppingBag,
+  ChevronRight,
+  ChevronDown,
+  Search,
+} from 'lucide-react';
 import Image from 'next/image';
 import { useAuth } from '@/lib/auth-context';
 import { useCart } from '@/lib/cart-context';
+import { fetchCategories } from '@/lib/catalog';
+import type { Category } from '@/lib/types';
+import SearchPanel from '../SearchPanel';
 
 type NavLink = { label: string; hi: string; href: string; section?: string };
 type HeaderUser = { name?: string } | null | undefined;
 
-const NAV_LINKS: NavLink[] = [
-  { label: 'The Product', hi: 'उत्पाद', href: '/products' },
-  { label: 'Philosophy', hi: 'दर्शन', href: '/', section: 'philosophy' },
+const OFFERS_HREF = '/offers'; // apna actual route yahan daal lena
+
+const PHILOSOPHY_LINK: NavLink = {
+  label: 'Our Philosophy',
+  hi: 'दर्शन',
+  href: '/',
+  section: 'philosophy',
+};
+
+const STORY_LINKS: NavLink[] = [
+  { label: 'Offers & Deals', hi: 'ऑफ़र', href: OFFERS_HREF },
+  PHILOSOPHY_LINK,
   { label: 'Sacred Uses', hi: 'पवित्र उपयोग', href: '/', section: 'uses' },
   { label: 'Blog', hi: 'ब्लॉग', href: '/blog' },
-  { label: 'Product Information', hi: 'जानकारी', href: '/product', section: 'reviews' },
 ];
 
-const HEADER_HEIGHT = 80;
-const SPLIT = Math.ceil(NAV_LINKS.length / 2);
-const LEFT_LINKS = NAV_LINKS.slice(0, SPLIT);
-const RIGHT_LINKS = NAV_LINKS.slice(SPLIT);
+const HEADER_HEIGHT = 76;
 
 const hrefFor = (l: NavLink) => (l.section ? `${l.href}#${l.section}` : l.href);
 
 /* ------------------------------------------------------------------ */
-/*  Small pieces (outside Header so they don't remount on scroll)      */
+/* Small pieces                                                       */
 /* ------------------------------------------------------------------ */
-
-function NavItem({
-  link,
-  light,
-  showDot,
-  active,
-  onHover,
-  onNavigate,
-}: {
-  link: NavLink;
-  light: boolean;
-  showDot: boolean;
-  active: boolean;
-  onHover: (label: string | null) => void;
-  onNavigate: (e: React.MouseEvent, link: NavLink) => void;
-}) {
-  return (
-    <Link
-      href={hrefFor(link)}
-      onClick={(e) => onNavigate(e, link)}
-      onMouseEnter={() => onHover(link.label)}
-      onFocus={() => onHover(link.label)}
-      onBlur={() => onHover(null)}
-      aria-current={active ? 'page' : undefined}
-      className={`relative whitespace-nowrap rounded-sm py-1 font-sans text-[15px] font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 focus-visible:ring-offset-4 ${
-        light ? 'text-white hover:text-saffron-300' : 'text-black hover:text-saffron-600'
-      }`}
-    >
-      {link.label}
-      {/* A tiny "diya flame" that glides between links */}
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-2 flex justify-center">
-        {showDot && (
-          <motion.span
-            layoutId="nav-flame"
-            transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-            className="h-1.5 w-1.5 rounded-full bg-saffron-500 shadow-[0_0_10px_3px_rgba(255,166,64,0.65)]"
-          />
-        )}
-      </span>
-    </Link>
-  );
-}
 
 function ProfileIcon({ user, onClick }: { user: HeaderUser; onClick: () => void }) {
   const initial = user?.name?.charAt(0)?.toUpperCase();
@@ -381,10 +494,27 @@ function ProfileIcon({ user, onClick }: { user: HeaderUser; onClick: () => void 
       href="/profile"
       aria-label="My profile"
       onClick={onClick}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 font-display text-sm text-ivory shadow-gold transition-all hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 focus-visible:ring-offset-2"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 font-display text-sm text-ivory ring-2 ring-white/60 shadow-gold transition-all hover:scale-105 hover:shadow-glow focus-visible:outline-none focus-visible:ring-saffron-500"
     >
       {initial || <UserIcon size={16} />}
     </Link>
+  );
+}
+
+function SearchButton({ light, onClick }: { light: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Search products"
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
+        light
+          ? 'border-white/40 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
+          : 'border-ink/10 bg-white/70 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
+      }`}
+    >
+      <Search size={17} />
+    </button>
   );
 }
 
@@ -394,20 +524,20 @@ function CartIcon({ count, light, onClick }: { count: number; light: boolean; on
       href="/cart"
       aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
       onClick={onClick}
-      className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
+      className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
         light
-          ? 'border-white/40 text-white hover:bg-white/10'
-          : 'border-ink/15 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
+          ? 'border-white/40 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
+          : 'border-ink/10 bg-white/70 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
       }`}
     >
       <ShoppingBag size={17} />
       {count > 0 && (
         <motion.span
           key={count}
-          initial={{ scale: 1.7 }}
+          initial={{ scale: 1.5 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-          className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-saffron-500 px-1 font-sans text-[10px] font-medium text-ivory"
+          className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 px-1 font-sans text-[10px] font-semibold text-ivory shadow-sm"
         >
           {count > 9 ? '9+' : count}
         </motion.span>
@@ -418,15 +548,20 @@ function CartIcon({ count, light, onClick }: { count: number; light: boolean; on
 
 function Logo({ scrolled, onClick }: { scrolled: boolean; onClick: () => void }) {
   return (
-    <Link href="/" aria-label="Shuddhik home" onClick={onClick} className="flex items-center justify-center">
+    <Link
+      href="/"
+      aria-label="Shuddhik home"
+      onClick={onClick}
+      className="flex shrink-0 items-center justify-center"
+    >
       <Image
         src="/assets/logo.png"
-        width={64}
-        height={64}
+        width={56}
+        height={56}
         alt="Shuddhik"
         priority
-        className={`object-contain transition-all duration-500 ${
-          scrolled ? 'h-10 w-10' : 'h-12 w-12 lg:h-14 lg:w-14'
+        className={`object-contain drop-shadow-sm transition-all duration-300 ${
+          scrolled ? 'h-9 w-9' : 'h-10 w-10 lg:h-11 lg:w-11'
         }`}
       />
     </Link>
@@ -434,25 +569,49 @@ function Logo({ scrolled, onClick }: { scrolled: boolean; onClick: () => void })
 }
 
 /* ------------------------------------------------------------------ */
-/*  Header                                                             */
+/* Header                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function Header() {
+function HeaderInner() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [isOnDark, setIsOnDark] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const pathname = usePathname();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const pathname = usePathname() ?? '/';
+  const searchParams = useSearchParams();
+  const activeCategoryParam = searchParams?.get('category')?.toLowerCase() ?? '';
   const { user } = useAuth();
   const { itemCount } = useCart();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const shopRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchCategories()
+      .then((cats) => {
+        if (active) setCategories(cats);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let ticking = false;
     const update = () => {
       ticking = false;
       setScrolled(window.scrollY > 40);
-      const probeY = HEADER_HEIGHT / 2;
+
+      // Announcement bar dikh raha ho to uski height bhi probe me jodo
+      const announceH =
+        parseInt(
+          getComputedStyle(document.documentElement).getPropertyValue('--announce-h')
+        ) || 0;
+      const probeY = announceH + HEADER_HEIGHT / 2;
+
       const sections = document.querySelectorAll<HTMLElement>('[data-header-theme]');
       let dark = false;
       for (let i = 0; i < sections.length; i++) {
@@ -481,7 +640,9 @@ export default function Header() {
 
   useEffect(() => {
     setMobileOpen(false);
-  }, [pathname]);
+    setSearchOpen(false);
+    setShopOpen(false);
+  }, [pathname, activeCategoryParam]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -498,10 +659,26 @@ export default function Header() {
     };
   }, [mobileOpen]);
 
-  // White text only while the bar is transparent AND over a dark section.
-  const isLight = isOnDark && !scrolled;
+  // Shop dropdown: bahar click ya Escape pe band
+  useEffect(() => {
+    if (!shopOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (shopRef.current && !shopRef.current.contains(e.target as Node)) setShopOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShopOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [shopOpen]);
 
+  const isLight = isOnDark && !scrolled;
   const closeMobile = () => setMobileOpen(false);
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   const handleNavigate = (e: React.MouseEvent, link: NavLink) => {
     setMobileOpen(false);
@@ -512,34 +689,72 @@ export default function Header() {
     }
   };
 
-  const isActive = (l: NavLink) => !l.section && (pathname === l.href || pathname.startsWith(`${l.href}/`));
-  const activeLabel = NAV_LINKS.find(isActive)?.label ?? null;
-  const flameTarget = hovered ?? activeLabel;
+  // Desktop nav link: animated underline + color change
+  const navTextClass = (active: boolean) =>
+    `group relative whitespace-nowrap py-1 font-sans text-sm font-medium transition-colors duration-200 ${
+      active
+        ? isLight
+          ? 'text-saffron-300'
+          : 'text-saffron-600'
+        : isLight
+          ? 'text-white/95 hover:text-saffron-300'
+          : 'text-ink/80 hover:text-saffron-600'
+    }`;
 
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const underline = (active: boolean) => (
+    <span
+      aria-hidden
+      className={`absolute -bottom-0.5 left-0 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-saffron-500 to-gold-400 transition-transform duration-300 ${
+        active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+      }`}
+    />
+  );
+
+  const isShopActive = pathname === '/products';
+  const isOffersActive = pathname.startsWith(OFFERS_HREF);
+  const isPhilosophyActive = false; // anchor link hai, active state nahi chahiye
 
   return (
     <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 px-3 transition-all duration-500 sm:px-6 ${
-          scrolled ? 'pt-3' : 'pt-2'
+      <header
+        // top = announcement bar ki height (AnnouncementBar ye CSS variable set karta hai)
+        style={{ top: 'var(--announce-h, 0px)' }}
+        className={`fixed inset-x-0 z-50 px-3 transition-[top,padding] duration-300 sm:px-6 ${
+          scrolled ? 'pt-2.5' : 'pt-2'
         }`}
       >
-        {/* Full-width & transparent at the top → floating ivory pill once you scroll */}
         <div
-          className={`mx-auto border transition-all duration-500 ease-out ${
+          className={`relative mx-auto border transition-all duration-300 ease-out ${
             scrolled
-              ? 'max-w-6xl rounded-full border-gold-400/30 bg-ivory/85 px-5 py-2 shadow-[0_10px_40px_-12px_rgba(120,60,10,0.28)] backdrop-blur-xl sm:px-8'
-              : 'max-w-7xl rounded-full border-transparent bg-transparent px-5 py-3 sm:px-8'
+              ? 'max-w-6xl rounded-full border-gold-400/40 bg-ivory/85 px-4 py-1.5 shadow-[0_12px_40px_-14px_rgba(120,60,10,0.35)] backdrop-blur-xl sm:px-6'
+              : 'max-w-7xl rounded-full border-transparent bg-transparent px-3 py-2 sm:px-6'
           }`}
         >
-          {/* Mobile / tablet */}
-          <div className="flex items-center justify-between lg:hidden">
+          {/* Soft gold hairline on top edge when scrolled */}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/70 to-transparent transition-opacity duration-300 ${
+              scrolled ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          {/* Mobile / tablet compact bar */}
+          <div className="flex items-center justify-between gap-2 lg:hidden">
             <Logo scrolled={scrolled} onClick={scrollTop} />
-            <div className="flex items-center gap-2.5">
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <SearchButton light={isLight} onClick={() => setSearchOpen(true)} />
+              <Link
+                href="/products"
+                className={`rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold transition-colors ${
+                  isLight
+                    ? 'border-white/35 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
+                    : 'border-saffron-500/30 bg-saffron-50 text-saffron-600 hover:bg-saffron-100'
+                }`}
+              >
+                Shop
+              </Link>
+
               {user ? (
                 <ProfileIcon user={user} onClick={closeMobile} />
               ) : (
@@ -548,15 +763,18 @@ export default function Header() {
                   aria-label="Login"
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
                     isLight
-                      ? 'border-white/40 text-white hover:bg-white/10'
-                      : 'border-ink/15 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
+                      ? 'border-white/40 bg-white/10 text-white hover:bg-white/20'
+                      : 'border-ink/10 bg-white/70 text-ink hover:border-saffron-500/60 hover:bg-saffron-50'
                   }`}
                 >
-                  <UserIcon size={17} />
+                  <UserIcon size={16} />
                 </Link>
               )}
+
               <CartIcon count={itemCount} light={isLight} onClick={closeMobile} />
+
               <button
+                type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
                 aria-expanded={mobileOpen}
@@ -569,51 +787,128 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Desktop: nav | logo | nav + actions */}
-          <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-6 lg:grid">
-            <nav aria-label="Primary" onMouseLeave={() => setHovered(null)} className="flex items-center justify-start gap-9">
-              {LEFT_LINKS.map((l) => (
-                <NavItem
-                  key={l.label}
-                  link={l}
-                  light={isLight}
-                  showDot={flameTarget === l.label}
-                  active={isActive(l)}
-                  onHover={setHovered}
-                  onNavigate={handleNavigate}
-                />
-              ))}
+          {/* Desktop storefront bar */}
+          <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-4 lg:grid">
+            {/* Left: Shop dropdown + Philosophy + Offers */}
+            <nav aria-label="Primary" className="flex items-center gap-7">
+              {/* Shop dropdown */}
+              <div
+                ref={shopRef}
+                className="relative"
+                onMouseEnter={() => setShopOpen(true)}
+                onMouseLeave={() => setShopOpen(false)}
+              >
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={shopOpen}
+                  onClick={() => setShopOpen((o) => !o)}
+                  className={`${navTextClass(isShopActive)} flex items-center gap-1`}
+                >
+                  Shop
+                  <ChevronDown
+                    size={14}
+                    className={`transition-transform duration-200 ${shopOpen ? 'rotate-180' : ''}`}
+                  />
+                  {underline(isShopActive || shopOpen)}
+                </button>
+
+                <AnimatePresence>
+                  {shopOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{ duration: 0.18 }}
+                      className="absolute left-0 top-full z-50 pt-4"
+                    >
+                      <div
+                        role="menu"
+                        className="max-h-[70vh] w-64 overflow-y-auto rounded-2xl border border-gold-400/30 bg-ivory/95 p-2 shadow-premium backdrop-blur-xl"
+                      >
+                        <Link
+                          href="/products"
+                          role="menuitem"
+                          onClick={() => setShopOpen(false)}
+                          className={`flex items-center justify-between rounded-xl px-3 py-2.5 font-sans text-sm font-semibold transition-colors hover:bg-saffron-50 hover:text-saffron-600 ${
+                            pathname === '/products' && !activeCategoryParam
+                              ? 'bg-saffron-50 text-saffron-600'
+                              : 'text-ink'
+                          }`}
+                        >
+                          All Products
+                          <ChevronRight size={14} className="text-ink/40" />
+                        </Link>
+
+                        <div className="my-1 h-px bg-gold-400/20" />
+
+                        {categories.map((cat) => {
+                          const catActive =
+                            pathname === '/products' &&
+                            (activeCategoryParam === cat.slug.toLowerCase() ||
+                              activeCategoryParam === cat._id.toLowerCase());
+                          return (
+                            <Link
+                              key={cat._id}
+                              href={`/products?category=${encodeURIComponent(cat.slug)}`}
+                              role="menuitem"
+                              onClick={() => setShopOpen(false)}
+                              className={`flex items-center justify-between rounded-xl px-3 py-2.5 font-sans text-sm transition-colors hover:bg-saffron-50 hover:text-saffron-600 ${
+                                catActive
+                                  ? 'bg-saffron-50 font-semibold text-saffron-600'
+                                  : 'text-ink/80'
+                              }`}
+                            >
+                              {cat.name}
+                              <ChevronRight size={14} className="text-ink/30" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Our Philosophy */}
+              <Link
+                href={hrefFor(PHILOSOPHY_LINK)}
+                onClick={(e) => handleNavigate(e, PHILOSOPHY_LINK)}
+                className={navTextClass(isPhilosophyActive)}
+              >
+                Our Philosophy
+                {underline(isPhilosophyActive)}
+              </Link>
+
+              {/* Offers & Deals */}
+              <Link href={OFFERS_HREF} className={navTextClass(isOffersActive)}>
+                Offers &amp; Deals
+                {underline(isOffersActive)}
+              </Link>
             </nav>
 
+            {/* Center: Logo */}
             <Logo scrolled={scrolled} onClick={scrollTop} />
 
-            <div className="flex items-center justify-end gap-8">
-              <nav aria-label="Secondary" onMouseLeave={() => setHovered(null)} className="flex items-center gap-9">
-                {RIGHT_LINKS.map((l) => (
-                  <NavItem
-                    key={l.label}
-                    link={l}
-                    light={isLight}
-                    showDot={flameTarget === l.label}
-                    active={isActive(l)}
-                    onHover={setHovered}
-                    onNavigate={handleNavigate}
-                  />
-                ))}
+            {/* Right: Blog + Account + Cart */}
+            <div className="flex items-center justify-end gap-6">
+              <nav aria-label="Secondary" className="flex items-center gap-6">
+                <Link href="/blog" className={navTextClass(pathname.startsWith('/blog'))}>
+                  Blog
+                  {underline(pathname.startsWith('/blog'))}
+                </Link>
               </nav>
-              <div className="flex items-center gap-3">
+
+              <div className="flex items-center gap-2.5">
+                <SearchButton light={isLight} onClick={() => setSearchOpen(true)} />
                 {user ? (
                   <ProfileIcon user={user} onClick={closeMobile} />
                 ) : (
                   <Link
                     href="/auth/login"
-                    className={`flex items-center gap-1.5 rounded-full border px-4 py-1.5 font-sans text-sm font-medium transition-colors duration-300 ${
-                      isLight
-                        ? 'border-white/40 text-white hover:bg-white/10'
-                        : 'border-ink/15 text-black hover:border-saffron-500/60 hover:bg-saffron-50'
-                    }`}
+                    className="flex items-center gap-1.5 rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 px-4 py-1.5 font-sans text-xs font-semibold text-ivory shadow-gold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 focus-visible:ring-offset-2"
                   >
-                    <UserIcon size={16} />
+                    <UserIcon size={14} />
                     <span>Login</span>
                   </Link>
                 )}
@@ -622,9 +917,12 @@ export default function Header() {
             </div>
           </div>
         </div>
-      </motion.header>
+      </header>
 
-      {/* ---------------- Mobile drawer ---------------- */}
+      {/* Search panel (header ke bahar, kyunki blur wale pill ke andar fixed galat position leta hai) */}
+      <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -633,7 +931,7 @@ export default function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeMobile}
-              className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-[70] bg-ink/45 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
               role="dialog"
@@ -642,113 +940,138 @@ export default function Header() {
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-              className="fixed bottom-0 right-0 top-0 z-50 flex w-[86%] max-w-sm flex-col overflow-hidden bg-ivory shadow-premium lg:hidden"
+              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+              className="fixed bottom-0 right-0 top-0 z-[80] flex w-[86%] max-w-sm flex-col overflow-hidden rounded-l-3xl bg-ivory shadow-premium lg:hidden"
             >
-              {/* soft saffron wash + giant faint Om as a watermark */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-saffron-500/10 to-transparent"
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -bottom-10 -right-6 select-none font-deva text-[16rem] leading-none text-saffron-500/[0.06]"
-              >
-                ॐ
-              </span>
-
-              <div className="relative flex items-center justify-between border-b border-gold-400/20 p-5">
+              {/* Drawer header */}
+              <div className="relative flex items-center justify-between border-b border-gold-400/25 bg-gradient-to-br from-saffron-50 via-ivory to-ivory p-5">
                 <div className="flex items-center gap-3">
-                  <Image src="/assets/logo.png" width={40} height={40} alt="" className="h-10 w-10 object-contain" />
-                  <span className="font-royal font-bold tracking-royal-sm text-ink">SHUDDHIK™</span>
+                  <Image
+                    src="/assets/logo.png"
+                    width={36}
+                    height={36}
+                    alt=""
+                    className="h-10 w-10 object-contain"
+                  />
+                  <div className="leading-tight">
+                    <p className="font-royal font-bold tracking-royal-sm text-ink">SHUDDHIK™</p>
+                    <p lang="hi" className="font-deva text-xs text-saffron-600">
+                      श्रद्धा से सफाई
+                    </p>
+                  </div>
                 </div>
                 <button
                   ref={closeBtnRef}
+                  type="button"
                   onClick={closeMobile}
                   aria-label="Close menu"
-                  className="rounded-full p-2 hover:bg-gold-400/10"
+                  className="rounded-full border border-gold-400/30 bg-white/70 p-2 transition-colors hover:bg-gold-400/15"
                 >
-                  <X size={20} className="text-ink" />
+                  <X size={18} className="text-ink" />
                 </button>
               </div>
 
-              <div className="relative flex-1 overflow-y-auto">
+              <div className="flex-1 overflow-y-auto px-5 py-5">
                 {user ? (
                   <Link
                     href="/profile"
                     onClick={closeMobile}
-                    className="mx-6 mt-6 flex items-center gap-3 rounded-2xl border border-gold-400/20 bg-gold-50 p-3 transition-colors hover:bg-gold-100/60"
+                    className="mb-6 flex items-center gap-3 rounded-2xl border border-gold-400/25 bg-gold-50 p-3 transition-colors hover:bg-gold-100/60"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 font-display text-sm text-ivory">
                       {user.name?.charAt(0)?.toUpperCase() || <UserIcon size={16} />}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-serif text-sm text-ink">{user.name}</p>
-                      <p className="font-sans text-xs text-ink/45">View profile</p>
+                      <p className="font-sans text-xs text-ink/50">View profile</p>
                     </div>
+                    <ChevronRight size={16} className="text-ink/40" />
                   </Link>
                 ) : (
-                  <div className="mx-6 mt-6">
-                    <Link
-                      href="/auth/login"
-                      onClick={closeMobile}
-                      className="flex w-full items-center justify-center gap-2 rounded-full border border-saffron-500 py-3 font-sans text-sm font-medium text-saffron-600 transition-colors hover:bg-saffron-50"
-                    >
-                      <UserIcon size={16} />
-                      <span>Login / Sign up</span>
-                    </Link>
-                  </div>
+                  <Link
+                    href="/auth/login"
+                    onClick={closeMobile}
+                    className="mb-6 flex w-full items-center justify-center gap-2 rounded-full border border-saffron-500 py-2.5 font-sans text-sm font-medium text-saffron-600 transition-colors hover:bg-saffron-50"
+                  >
+                    <UserIcon size={16} />
+                    <span>Login / Sign up</span>
+                  </Link>
                 )}
 
-                <nav aria-label="Mobile" className="flex flex-col px-6 py-5">
-                  {NAV_LINKS.map((l, i) => {
-                    const active = isActive(l);
-                    return (
-                      <motion.div
-                        key={l.label}
-                        initial={{ opacity: 0, x: 24 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.1 + i * 0.07 }}
-                      >
-                        <Link
-                          href={hrefFor(l)}
-                          onClick={(e) => handleNavigate(e, l)}
-                          aria-current={active ? 'page' : undefined}
-                          className="group relative flex items-baseline justify-between border-b border-gold-400/15 py-4 transition-colors"
-                        >
-                          {active && (
-                            <span className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-saffron-500" />
-                          )}
-                          <span
-                            className={`font-serif text-2xl transition-colors group-hover:text-saffron-500 ${
-                              active ? 'text-saffron-600' : 'text-ink/85'
-                            }`}
-                          >
-                            {l.label}
-                          </span>
-                          <span className="font-deva text-sm text-saffron-600/60">{l.hi}</span>
-                        </Link>
-                      </motion.div>
-                    );
-                  })}
+                <p className="font-sans text-xs font-semibold text-saffron-600">Shop</p>
+                <nav
+                  aria-label="Mobile Shop"
+                  className="mt-1 flex flex-col divide-y divide-gold-400/15"
+                >
+                  <Link
+                    href="/products"
+                    onClick={closeMobile}
+                    className="group flex items-center justify-between py-3.5 font-display text-lg text-ink transition-colors hover:text-saffron-600"
+                  >
+                    <span className="transition-transform group-hover:translate-x-1">
+                      All Products
+                    </span>
+                    <ChevronRight size={16} className="text-ink/40" />
+                  </Link>
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat._id}
+                      href={`/products?category=${encodeURIComponent(cat.slug)}`}
+                      onClick={closeMobile}
+                      className="group flex items-center justify-between py-3.5 font-display text-lg text-ink transition-colors hover:text-saffron-600"
+                    >
+                      <span className="transition-transform group-hover:translate-x-1">
+                        {cat.name}
+                      </span>
+                      <ChevronRight size={16} className="text-ink/40" />
+                    </Link>
+                  ))}
+                </nav>
+
+                <p className="mt-7 font-sans text-xs font-semibold text-saffron-600">Explore</p>
+                <nav
+                  aria-label="Mobile Explore"
+                  className="mt-1 flex flex-col divide-y divide-gold-400/15"
+                >
+                  {STORY_LINKS.map((l) => (
+                    <Link
+                      key={l.label}
+                      href={hrefFor(l)}
+                      onClick={(e) => handleNavigate(e, l)}
+                      className="group flex items-baseline justify-between py-3.5 font-serif text-xl text-ink/85 transition-colors hover:text-saffron-600"
+                    >
+                      <span className="transition-transform group-hover:translate-x-1">
+                        {l.label}
+                      </span>
+                      <span lang="hi" className="font-deva text-xs text-saffron-600/60">
+                        {l.hi}
+                      </span>
+                    </Link>
+                  ))}
                 </nav>
               </div>
 
-              <div className="relative border-t border-gold-400/20 p-6">
+              <div className="border-t border-gold-400/25 bg-ivory p-5">
                 <Link
-                  href={NAV_LINKS[0].href}
+                  href="/products"
                   onClick={closeMobile}
-                  className="flex w-full items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 py-3.5 font-sans text-sm font-semibold text-ivory shadow-gold transition-shadow hover:shadow-glow"
+                  className="flex w-full items-center justify-center rounded-full bg-gradient-to-br from-saffron-500 to-maroon-500 py-3 font-sans text-sm font-semibold text-ivory shadow-gold transition-shadow hover:shadow-glow"
                 >
-                  Buy Now
+                  Shop now
                 </Link>
-                <p className="mt-5 font-deva text-2xl text-saffron-500/70">ॐ शान्तिः</p>
-                <p className="mt-1 font-serif text-sm text-ink/50">May your space remain pure.</p>
               </div>
             </motion.aside>
           </>
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+export default function Header() {
+  return (
+    <Suspense fallback={null}>
+      <HeaderInner />
+    </Suspense>
   );
 }
