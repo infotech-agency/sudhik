@@ -608,6 +608,7 @@ export default function HomeCatalog({
       </div>
     </section>
   )}
+  {/* {improved} */}
 
   {/* ───────── Category-wise product rows ───────── */}
   {catalog.groups.length === 0 && catalog.uncategorized.length === 0 ? (
