@@ -146,6 +146,7 @@ const BANNERS = [
 
 const MOBILE_BANNERS = [
   { src: "/mobile/banner1.png", alt: "Shuddhik mobile banner 1" },
+  { src: "/mobile/banner5.png", alt: "Shuddhik mobile banner 1" },
   { src: "/mobile/banner2.png", alt: "Shuddhik mobile banner 2" },
   { src: "/mobile/banner3.png", alt: "Shuddhik mobile banner 3" },
   { src: "/mobile/banner4.png", alt: "Shuddhik mobile banner 4" },
