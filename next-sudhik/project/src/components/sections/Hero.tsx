@@ -136,6 +136,7 @@ const MOBILE_W = 800;
 const MOBILE_H = 1000;
 
 const BANNERS = [
+    { src: "/hero-slider/6.png", alt: "Shuddhik banner 1" },
   { src: "/hero-slider/1.png", alt: "Shuddhik banner 1" },
   { src: "/hero-slider/2.png", alt: "Shuddhik banner 2" },
   { src: "/hero-slider/3.png", alt: "Shuddhik banner 3" },
