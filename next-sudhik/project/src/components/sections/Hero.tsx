@@ -142,6 +142,7 @@ const BANNERS = [
   { src: "/hero-slider/3.png", alt: "Shuddhik banner 3" },
   { src: "/hero-slider/4.png", alt: "Shuddhik banner 4" },
   { src: "/hero-slider/5.png", alt: "Shuddhik banner 5" },
+  
 ];
 
 const MOBILE_BANNERS = [
@@ -150,6 +151,7 @@ const MOBILE_BANNERS = [
   { src: "/mobile/banner2.png", alt: "Shuddhik mobile banner 2" },
   { src: "/mobile/banner3.png", alt: "Shuddhik mobile banner 3" },
   { src: "/mobile/banner4.png", alt: "Shuddhik mobile banner 4" },
+    { src: "/mobile/banner6.png", alt: "Shuddhik mobile banner 4" },
 ];
 
 const AUTO_SLIDE_MS = 2000;
