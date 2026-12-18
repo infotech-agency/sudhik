@@ -134,7 +134,7 @@ const BANNER_H = 800;
 // Mobile banner ki asli width x height (apni image ke hisaab se badlo)
 const MOBILE_W = 800;
 const MOBILE_H = 1000;
-
+// Mobile banner ki asli width x height (apni image ke hisaab se badlo)
 const BANNERS = [
     { src: "/hero-slider/6.png", alt: "Shuddhik banner 1" },
   { src: "/hero-slider/1.png", alt: "Shuddhik banner 1" },
